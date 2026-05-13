@@ -1,19 +1,30 @@
+#app.py
 import streamlit as st
+
 from pooh_assistant import PoohAssistant
 
 pooh = PoohAssistant()
 
-st.title(" POOH - My Learning Assistant")
+st.title(" POOH - Personal AI Learning Assistant")
 
-user_input = st.text_input("Ask something from your materials:")
+question = st.text_input("Ask something from your materials")
 
-if st.button("Teach me"):
-    if user_input:
-        response = pooh.explain_story_style(user_input)
-        st.write(response)
+if st.button("Teach Me"):
 
-st.subheader("Tasks")
+    response = pooh.teach(question)
 
-if st.button("Show tasks"):
-    for t in pooh.tasks:
-        st.write(t)
+    st.write(response)
+
+st.subheader("Recent Learning Memory")
+
+if st.button("Show Memory"):
+
+    memories = pooh.memory_agent.get_recent()
+
+    for m in memories:
+
+        st.write("Question:", m["user"])
+
+        st.write("Response:", m["response"])
+
+        st.divider()
