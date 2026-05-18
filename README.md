@@ -25,6 +25,7 @@ The assistant is being developed as a scalable agentic AI system with modular wo
 
 # Agentic Workflow
 
+```text
 User Input
 ↓
 Supervisor Agent
@@ -36,6 +37,7 @@ Supervisor Agent
 Retriever + Story Engine
 ↓
 Final Response
+```
 
 ---
 
