@@ -1,30 +1,24 @@
 #app.py
+
 import streamlit as st
 
-from pooh_assistant import PoohAssistant
+from graph.workflow import graph
 
-pooh = PoohAssistant()
+st.title("POOH - Agentic AI Assistant")
 
-st.title(" POOH - Personal AI Learning Assistant")
+user_input = st.text_input("Talk with POOH")
 
-question = st.text_input("Ask something from your materials")
+if st.button("Send"):
 
-if st.button("Teach Me"):
+    mode = st.selectbox(
+        "Learning Mode",
+        ["story", "simple"]
+    )
 
-    response = pooh.teach(question)
+    result = graph.invoke({
+        "user_input": user_input,
+        "mode": mode
+    })
 
-    st.write(response)
+    st.write(result["response"])
 
-st.subheader("Recent Learning Memory")
-
-if st.button("Show Memory"):
-
-    memories = pooh.memory_agent.get_recent()
-
-    for m in memories:
-
-        st.write("Question:", m["user"])
-
-        st.write("Response:", m["response"])
-
-        st.divider()

@@ -19,7 +19,8 @@ class Retriever:
         self.vectorizer = TfidfVectorizer(stop_words="english")
         self.matrix = self.vectorizer.fit_transform(texts)
 
-    def retrieve(self, query):
+    def retrieve(self, query, top_k=3):
+
         query = query.strip()
 
         if not query:
@@ -29,8 +30,14 @@ class Retriever:
 
         scores = cosine_similarity(q_vec, self.matrix).flatten()
 
-        best_idx = scores.argmax()
+        top_indices = scores.argsort()[-top_k:][::-1]
 
-        best = self.chunks[best_idx]
+        combined = []
 
-        return f"From {best['source']}:\n{best['text'][:1500]}"
+        for idx in top_indices:
+
+            chunk = self.chunks[idx]
+
+            combined.append(chunk["text"])
+
+        return "\n".join(combined)

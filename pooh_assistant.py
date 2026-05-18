@@ -5,6 +5,9 @@ from pathlib import Path
 from agents.tutor_agent import TutorAgent
 from agents.memory_agent import MemoryAgent
 from agents.task_agent import TaskAgent
+from agents.supervisor_agent import SupervisorAgent
+from pypdf import PdfReader
+
 
 
 class PoohAssistant:
@@ -21,10 +24,13 @@ class PoohAssistant:
         self.tutor_agent = TutorAgent()
         self.memory_agent = MemoryAgent()
         self.task_agent = TaskAgent()
+        self.supervisor = SupervisorAgent()
 
         self.load_materials()
 
         self.tutor_agent.build_knowledge(self.chunks)
+
+
 
     def load_materials(self):
 
@@ -32,14 +38,38 @@ class PoohAssistant:
 
         for file in self.materials_dir.glob("*"):
 
-            if file.suffix.lower() in [".txt", ".md"]:
+            try:
 
-                text = file.read_text(encoding="utf-8")
+                # TXT and MD files
+                if file.suffix.lower() in [".txt", ".md"]:
+
+                    text = file.read_text(encoding="utf-8")
+
+                # PDF files
+                elif file.suffix.lower() == ".pdf":
+
+                    reader = PdfReader(str(file))
+
+                    text = ""
+
+                    for page in reader.pages:
+
+                        extracted = page.extract_text()
+
+                        if extracted:
+                            text += extracted + "\n"
+
+                else:
+                    continue
 
                 self.documents.append({
                     "name": file.name,
                     "text": text
                 })
+
+            except Exception as e:
+
+                print(f"Error reading {file.name}: {e}")
 
         self.build_chunks()
 
